@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шагай морин уралдаан</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #fdf6e3 0%, #e6d5b8 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #3b2818;
+  }
+
+  /* Main game container */
+  .game-wrapper {
+    background: #fffcf5;
+    border: 3px solid #b45309;
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 750px;
+    box-shadow: 0 12px 30px rgba(85, 50, 15, 0.15);
+  }
+
+  h1 {
+    text-align: center;
+    color: #78350f;
+    font-size: 28px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* 4 Shagai boxes */
+  #bones {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .bone {
+    width: 90px;
+    height: 105px;
+    background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+    border: 2px solid #d97706;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 15px;
+    color: #92400e;
+    box-shadow: 0 4px 10px rgba(217, 119, 6, 0.15);
+    transition: transform 0.2s ease;
+  }
+
+  .bone:hover {
+    transform: translateY(-3px);
+  }
+
+  .bone img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    margin-bottom: 6px;
+    border-radius: 6px;
+  }
+
+  /* Throw Button */
+  button {
+    display: block;
+    margin: 0 auto 16px;
+    padding: 14px 36px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    border: 2px solid #b45309;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(217, 119, 6, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  button:hover {
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(217, 119, 6, 0.45);
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  /* Status Message */
+  #message {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    padding: 10px 20px;
+    background: #fef3c7;
+    border-radius: 10px;
+    border: 1px solid #fde68a;
+    color: #78350f;
+  }
+
+  /* Race Track */
+  #track {
+    background: #f3e8d2;
+    padding: 15px;
+    border-radius: 14px;
+    border: 2px solid #d6c3a3;
+  }
+
+  .lane {
+    position: relative;
+    height: 90px;
+    border-bottom: 2px dashed #a88b63;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #ecfccb 0%, #dcfce7 100%);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.06);
+  }
+
+  .lane:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .lane .label {
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 3px 10px;
+    border-radius: 20px;
+    color: #3f6212;
+    border: 1px solid #bef264;
+    z-index: 2;
+  }
+
+  .horse {
+    position: absolute;
+    bottom: 6px;
+    left: 0%;
+    height: 62px;
+    transition: left 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 3;
+    filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.2));
+  }
+
+  .finish {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 18px;
+    height: 100%;
+    background: repeating-linear-gradient(
+      45deg,
+      #1f2937 0 8px,
+      #ffffff 8px 16px
+    );
+    border-left: 2px solid #1f2937;
+
+
+  }
+
+  .horse {
+  height: 40px; 
+}
+
+
+
+</style>
+</head>
+<body>
+
+<div class="game-wrapper">
+  <h1>Шагай Морин Уралдаан</h1>
+  <div id="bones"></div>
+  <button id="btn">Шагай орхих</button>
+  <div id="message">Тоглогч 1-ийн ээлж</div>
+  <div id="track"></div>
+</div>
+
+<script>
+// ---------- DATA ----------
+const sides = [
+  { name: "Морь",  img: "https://i.pinimg.com/736x/43/1b/ea/431bea3d141295703b1f29e6d49f3316.jpg" },
+  { name: "Тэмээ", img: "https://i.pinimg.com/736x/12/c9/58/12c958e4a82d8b4cbf768655bfdccf2d.jpg" },
+  { name: "Хонь",  img: "https://i.pinimg.com/736x/0d/a1/0d/0da10d567e11f25fa5f8295773eaa433.jpg" },
+  { name: "Ямаа",  img: "https://i.pinimg.com/736x/3c/ee/b6/3ceeb6163ce1ded767d2e087dfa8feb3.jpg" }
+];
+const horseImg = "https://i.pinimg.com/736x/53/c7/fd/53c7fd0f8a42f94592929570e91038b9.jpg";
+
+const finishLine = 5;          // steps needed to win
+let positions = [0, 0];         // steps of player 1 and player 2
+let turn = 0;                   // 0 = player 1, 1 = player 2
+let gameOver = false;
+
+// ---------- GET ELEMENTS ----------
+const bonesDiv = document.getElementById("bones");
+const track = document.getElementById("track");
+const message = document.getElementById("message");
+const btn = document.getElementById("btn");
+
+// ---------- BUILD 4 SHAGAI BOXES ----------
+const boneBoxes = [];
+for (let i = 0; i < 4; i++) {
+  const box = document.createElement("div");
+  box.className = "bone";
+  box.innerHTML = '<img src="' + sides[0].img + '"><div>?</div>';
+  bonesDiv.appendChild(box);
+  boneBoxes.push(box);
+}
+
+// ---------- BUILD 2 LANES WITH HORSES ----------
+const horses = [];
+for (let i = 0; i < 2; i++) {
+  const lane = document.createElement("div");
+  lane.className = "lane";
+  lane.innerHTML =
+    '<div class="label">Тоглогч ' + (i + 1) + '</div>' +
+    '<img class="horse" src="' + horseImg + '">' +
+    '<div class="finish"></div>';
+  track.appendChild(lane);
+  horses.push(lane.querySelector(".horse"));
+}
+
+// ---------- THROW THE SHAGAI ----------
+function throwShagai() {
+  if (gameOver) {            // game finished -> restart
+    positions = [0, 0];
+    turn = 0;
+    gameOver = false;
+    horses[0].style.left = "0%";
+    horses[1].style.left = "0%";
+    btn.textContent = "Шагай орхих";
+    message.textContent = "Тоглогч 1-ийн ээлж";
+    return;
+  }
+
+  let steps = 0;
+  for (let i = 0; i < 4; i++) {
+    const r = Math.floor(Math.random() * 4);          // random 0..3
+    boneBoxes[i].querySelector("img").src = sides[r].img;
+    boneBoxes[i].querySelector("div").textContent = sides[r].name;
+    if (r === 0) steps++;                              // Морь = 1 step
+  }
+
+  positions[turn] += steps;
+  if (positions[turn] > finishLine) positions[turn] = finishLine;
+
+  // move the horse (85% of the lane = finish line)
+  horses[turn].style.left = (positions[turn] / finishLine) * 100 + "%";
+
+  // did someone win?
+  if (positions[turn] === finishLine) {
+    message.textContent = "Тоглогч " + (turn + 1) + " ялав!";
+    btn.textContent = "Дахин тоглох";
+    gameOver = true;
+    return;
+  }
+
+  // next player
+  message.textContent = "Тоглогч " + (turn + 1) + ": " + steps + " алхам. ";
+  turn = 1 - turn;
+  message.textContent += "Тоглогч " + (turn + 1) + "-ийн ээлж";
+}
+
+btn.addEventListener("click", throwShagai);
+</script>
+
+</body>
+</html>

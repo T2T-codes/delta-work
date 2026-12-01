@@ -197,5 +197,5 @@ export const TRANSLATIONS = {
 
 export function getDictionary(lang = 'mn') {
   return TRANSLATIONS[lang] || TRANSLATIONS.mn;
-  console.log("d")
+efwihoihodsiho
 }

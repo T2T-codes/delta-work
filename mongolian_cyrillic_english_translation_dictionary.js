@@ -29,6 +29,7 @@ export const TRANSLATIONS = {
     trustCard3Title: 'Аюулгүй байдлын шалгалт ба SOS',
     trustCard3Desc: 'Хариу өгөхгүй удвал SMS → Автомат дуудлага → Асран хамгаалагч → Safety Desk рүү автоматаар мэдэгдэнэ.',
     authTitle: 'Бүртгүүлэх ба Баталгаажуулалт',
+    
     authStep1: '1. Монгол утасны дугаар (+976)',
     sendOtp: 'Код авах (SMS)',
     verifyOtp: 'Баталгаажуулах',
